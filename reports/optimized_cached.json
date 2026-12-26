@@ -1,0 +1,554 @@
+{
+  "summary": {
+    "dataset_version": "1.0",
+    "mode": "retrieval_only",
+    "embedding_model": "fixture-hash-v1",
+    "backend": "chroma",
+    "lexical": "bm25",
+    "parallel": true,
+    "cache_enabled": true,
+    "adaptive": true,
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "count": 36,
+    "errors": 0,
+    "p50_ms": 0.27268349992937146,
+    "p95_ms": 12.861001000032957,
+    "first_pass_p50_ms": 11.27980850003496,
+    "generation_quality": null,
+    "ttft": null,
+    "token_cost": null,
+    "recall": 0.9,
+    "precision": 0.9,
+    "mrr": 0.9,
+    "ndcg": 0.9,
+    "no_evidence_abstain": 1.0
+  },
+  "rows": [
+    {
+      "query_id": "q01",
+      "category": "factual",
+      "repeat": 0,
+      "latency_ms": 17.116903999976785,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q02",
+      "category": "identifier",
+      "repeat": 0,
+      "latency_ms": 10.092676999875039,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q03",
+      "category": "identifier",
+      "repeat": 0,
+      "latency_ms": 5.3189570000995445,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q04",
+      "category": "comparison",
+      "repeat": 0,
+      "latency_ms": 9.558065000192073,
+      "sources": [
+        "procurement.md",
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q05",
+      "category": "factual",
+      "repeat": 0,
+      "latency_ms": 14.258838999921863,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q06",
+      "category": "paraphrase",
+      "repeat": 0,
+      "latency_ms": 12.395055000069988,
+      "sources": [],
+      "error": null,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q07",
+      "category": "no_evidence",
+      "repeat": 0,
+      "latency_ms": 11.925567000162118,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    },
+    {
+      "query_id": "q08",
+      "category": "factual",
+      "repeat": 0,
+      "latency_ms": 11.403935000089405,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q09",
+      "category": "factual",
+      "repeat": 0,
+      "latency_ms": 11.99882399987473,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q10",
+      "category": "identifier",
+      "repeat": 0,
+      "latency_ms": 11.155681999980516,
+      "sources": [
+        "procurement.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q11",
+      "category": "repeat",
+      "repeat": 0,
+      "latency_ms": 0.37793299998156726,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q12",
+      "category": "ambiguous",
+      "repeat": 0,
+      "latency_ms": 0.05764399998042791,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    },
+    {
+      "query_id": "q01",
+      "category": "factual",
+      "repeat": 1,
+      "latency_ms": 0.1027900000281079,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q02",
+      "category": "identifier",
+      "repeat": 1,
+      "latency_ms": 0.09762200011209643,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q03",
+      "category": "identifier",
+      "repeat": 1,
+      "latency_ms": 0.09469799988437444,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q04",
+      "category": "comparison",
+      "repeat": 1,
+      "latency_ms": 0.5150930001036613,
+      "sources": [
+        "procurement.md",
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q05",
+      "category": "factual",
+      "repeat": 1,
+      "latency_ms": 0.5569649999870308,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q06",
+      "category": "paraphrase",
+      "repeat": 1,
+      "latency_ms": 0.1458330000332353,
+      "sources": [],
+      "error": null,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q07",
+      "category": "no_evidence",
+      "repeat": 1,
+      "latency_ms": 0.05967700008113752,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    },
+    {
+      "query_id": "q08",
+      "category": "factual",
+      "repeat": 1,
+      "latency_ms": 0.09832399996412278,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q09",
+      "category": "factual",
+      "repeat": 1,
+      "latency_ms": 0.3285000000232685,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q10",
+      "category": "identifier",
+      "repeat": 1,
+      "latency_ms": 0.5300749999150867,
+      "sources": [
+        "procurement.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q11",
+      "category": "repeat",
+      "repeat": 1,
+      "latency_ms": 0.12598400007846067,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q12",
+      "category": "ambiguous",
+      "repeat": 1,
+      "latency_ms": 0.03942700004699873,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    },
+    {
+      "query_id": "q01",
+      "category": "factual",
+      "repeat": 2,
+      "latency_ms": 0.2487439999185881,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q02",
+      "category": "identifier",
+      "repeat": 2,
+      "latency_ms": 0.7834949999505625,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q03",
+      "category": "identifier",
+      "repeat": 2,
+      "latency_ms": 0.10381200013398484,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q04",
+      "category": "comparison",
+      "repeat": 2,
+      "latency_ms": 0.10668600020835584,
+      "sources": [
+        "procurement.md",
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q05",
+      "category": "factual",
+      "repeat": 2,
+      "latency_ms": 0.1888060000965197,
+      "sources": [
+        "travel.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q06",
+      "category": "paraphrase",
+      "repeat": 2,
+      "latency_ms": 0.4805230000783922,
+      "sources": [],
+      "error": null,
+      "recall": 0.0,
+      "precision": 0.0,
+      "mrr": 0,
+      "ndcg": 0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q07",
+      "category": "no_evidence",
+      "repeat": 2,
+      "latency_ms": 0.29662299994015484,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    },
+    {
+      "query_id": "q08",
+      "category": "factual",
+      "repeat": 2,
+      "latency_ms": 0.22951500000090164,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q09",
+      "category": "factual",
+      "repeat": 2,
+      "latency_ms": 0.16201700009332853,
+      "sources": [
+        "security.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q10",
+      "category": "identifier",
+      "repeat": 2,
+      "latency_ms": 0.09639099994274147,
+      "sources": [
+        "procurement.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q11",
+      "category": "repeat",
+      "repeat": 2,
+      "latency_ms": 0.11178299996572605,
+      "sources": [
+        "leave.md"
+      ],
+      "error": null,
+      "recall": 1.0,
+      "precision": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "no_evidence_abstain": null
+    },
+    {
+      "query_id": "q12",
+      "category": "ambiguous",
+      "repeat": 2,
+      "latency_ms": 0.02773000005618087,
+      "sources": [],
+      "error": null,
+      "recall": null,
+      "precision": null,
+      "mrr": null,
+      "ndcg": null,
+      "no_evidence_abstain": 1
+    }
+  ]
+}

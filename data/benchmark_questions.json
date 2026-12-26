@@ -1,0 +1,14 @@
+{"version":"1.0","cases":[
+{"id":"q01","category":"factual","question":"How many annual leave days do full-time employees receive?","expected":"24 annual leave days","sources":["leave.md"]},
+{"id":"q02","category":"identifier","question":"What is SEC-IR-42?","expected":"Security incident reporting","sources":["security.md"]},
+{"id":"q03","category":"identifier","question":"What is the accommodation limit in TRV-2026?","expected":"INR 2,500 per day","sources":["travel.md"]},
+{"id":"q04","category":"comparison","question":"Compare the travel approval and procurement approval requirements.","expected":"International travel requires manager approval; purchases above INR 50,000 require finance approval and two quotations.","sources":["travel.md","procurement.md"]},
+{"id":"q05","category":"factual","question":"When do receipts need to be submitted?","expected":"Within 15 calendar days","sources":["travel.md"]},
+{"id":"q06","category":"paraphrase","question":"What is the yearly vacation entitlement?","expected":"24 days","sources":["leave.md"]},
+{"id":"q07","category":"no_evidence","question":"What is the price of a flight to Mars?","expected":"Insufficient evidence","sources":[]},
+{"id":"q08","category":"factual","question":"What is the maximum carry forward of unused leave?","expected":"10 days","sources":["leave.md"]},
+{"id":"q09","category":"factual","question":"How quickly should a security incident be reported?","expected":"60 minutes","sources":["security.md"]},
+{"id":"q10","category":"identifier","question":"What approvals apply to procurement request PO-2026 above INR 50,000?","expected":"Two vendor quotations and finance approval","sources":["procurement.md"]},
+{"id":"q11","category":"repeat","question":"How many annual leave days do full-time employees receive?","expected":"24 annual leave days","sources":["leave.md"]},
+{"id":"q12","category":"ambiguous","question":"What is the limit?","expected":"Clarification needed","sources":[]}
+]}

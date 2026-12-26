@@ -1,0 +1,15 @@
+phase,implemented,status,remaining
+0,Audit and fixture benchmark,PARTIAL,Live baseline answer and real MiniLM unavailable
+1,Stage traces and session performance view,PARTIAL,"No OpenTelemetry/LangSmith export, complete timing coverage or overhead gate"
+2,"Chroma, optional FAISS exact/HNSW, BM25, RRF, parallel, authorization",PASS_LOCAL,Scale and efSearch tuning need realistic corpus
+3,"Deduplication, context budget, adaptive Top-K, optional cross encoder",PARTIAL,"Cross encoder not run; budget by characters, not provider tokens; no compression quality validation"
+4,Per-session embedding and retrieval TTL caches; optional exact response cache,PARTIAL,"No Redis, persistent cache, provider prefix cache or validated approximate semantic answer reuse"
+5,"Deterministic query and model routing, clarification",PARTIAL,"No calibrated confidence, conditional LLM rewrite or learned router"
+6,"Streaming, source panel, feedback, error handling",PARTIAL,"Live provider, cancellation and full citation faithfulness unavailable"
+7,"Incremental session snapshots and manifest, stable chunks",PARTIAL,"No persistent manifest, full index is rebuilt but unchanged embeddings reused; no OCR beyond original vision"
+8,"Session access checks, size limits, context guardrails",PARTIAL,"SSO, server role management, malware scanning, secure retention and full adversarial evaluation absent"
+9,"Labeled fixture, ranking metrics, ablation benchmark",PARTIAL,"No human-labeled holdout, real quality or RAGAS runs"
+10,"Session analytics, trace export, feedback",PARTIAL,"No durable multi-user store, pricing or business metrics"
+11,"SDK retry bounds, retrieval fallback, Dockerfile, load test",PARTIAL,"Docker build, live throughput, resource metrics and external deployment unverified"
+12,Bounded comparison decomposition and iterative retrieval,PARTIAL,"Heuristic, no LLM planner or calibrated evidence sufficiency; complex quality unverified"
+13,"Release audit, benchmarks, project/interview notes",PARTIAL,Draft only; live provider and security gates remain open

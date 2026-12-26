@@ -20,3 +20,26 @@ class RAGConfig:
     temperature: float = 0.10
     max_vision_items_per_file: int = 20
     persist_directory: str = "./vector_store"
+    # Advanced pipeline settings; existing Chroma/Groq defaults retained.
+    lexical_backend: str = "bm25"
+    parallel_retrieval: bool = False
+    candidate_k: int = 20
+    rrf_constant: float = 60.0
+    dense_weight: float = 0.75
+    lexical_weight: float = 0.25
+    retrieval_timeout: float = 10.0
+    rerank_model: str = ""
+    rerank_candidates: int = 20
+    context_char_budget: int = 10000
+    adaptive_routing: bool = True
+    agentic_rag: bool = False
+    max_retrieval_rounds: int = 3
+    max_query_chars: int = 4000
+    max_upload_bytes: int = 30 * 1024 * 1024
+    cache_size: int = 512
+    cache_ttl_seconds: float = 600
+    exact_response_cache: bool = False
+    semantic_response_cache: bool = False
+    semantic_cache_threshold: float = 0.97
+    fast_model: str = ""
+    advanced_model: str = ""

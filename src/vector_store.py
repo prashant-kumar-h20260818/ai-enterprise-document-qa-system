@@ -73,15 +73,20 @@ class VectorStore:
             documents=texts,
         )
 
-    def query(self, query_embedding: np.ndarray, top_k: int) -> Dict[str, Any]:
+    def query(self, query_embedding: np.ndarray, top_k: int, where=None) -> Dict[str, Any]:
         total = self.count()
         if total == 0:
             return {"ids": [[]], "documents": [[]], "metadatas": [[]], "distances": [[]]}
 
+        condition = None
+        if where:
+            parts = [{k: {"$eq": v}} for k, v in where.items()]
+            condition = parts[0] if len(parts) == 1 else {"$and": parts}
         return self.collection.query(
             query_embeddings=[query_embedding.tolist()],
             n_results=min(int(top_k), total),
             include=["documents", "metadatas", "distances"],
+            **({"where": condition} if condition else {}),
         )
 
     def get_all_documents(self) -> Dict[str, Any]:
