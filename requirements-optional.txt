@@ -1,0 +1,2 @@
+# Optional FAISS exact/HNSW backend
+faiss-cpu>=1.8,<2

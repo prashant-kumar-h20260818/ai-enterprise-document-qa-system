@@ -1,0 +1,29 @@
+{
+  "scope": "fixture embeddings, Chroma retrieval/prepare only, no Groq or real users",
+  "results": [
+    {
+      "concurrency": 1,
+      "requests": 30,
+      "errors": 0,
+      "requests_per_second": 176.72244578825075,
+      "p50_ms": 5.094858000120439,
+      "p95_ms": 9.959800100091341
+    },
+    {
+      "concurrency": 5,
+      "requests": 30,
+      "errors": 0,
+      "requests_per_second": 162.37752215323735,
+      "p50_ms": 23.69628950009428,
+      "p95_ms": 63.10340295001422
+    },
+    {
+      "concurrency": 10,
+      "requests": 30,
+      "errors": 0,
+      "requests_per_second": 257.065683820897,
+      "p50_ms": 26.404847999970116,
+      "p95_ms": 56.38900544990973
+    }
+  ]
+}

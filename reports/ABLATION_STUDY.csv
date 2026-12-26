@@ -1,0 +1,8 @@
+configuration,mode,embedding_model,backend,lexical,parallel,cache_enabled,adaptive,count,errors,p50_ms,p95_ms,first_pass_p50_ms,recall,precision,mrr,ndcg,no_evidence_abstain,generation_quality,ttft,token_cost
+baseline,retrieval_only,fixture-hash-v1,chroma,baseline_tfidf,False,False,False,36,0,4.0089484999725755,8.710829499989359,4.215871999917908,0.8,0.8,0.8,0.8,1.0,,,
+faiss_exact,retrieval_only,fixture-hash-v1,exact,bm25,True,False,True,36,0,1.050266999982341,2.712491500062697,1.0918590000983386,0.9,0.9,0.9,0.9,1.0,,,
+faiss_hnsw,retrieval_only,fixture-hash-v1,hnsw,bm25,True,False,True,36,0,1.5336344999923313,2.9515185001400823,1.6333814999143215,0.9,0.9,0.9,0.9,1.0,,,
+optimized_cached,retrieval_only,fixture-hash-v1,chroma,bm25,True,True,True,36,0,0.27268349992937146,12.861001000032957,11.27980850003496,0.9,0.9,0.9,0.9,1.0,,,
+optimized_chroma,retrieval_only,fixture-hash-v1,chroma,bm25,True,False,True,36,0,4.622777500003394,8.30621050016589,4.282543500039537,0.9,0.9,0.9,0.9,1.0,,,
+parallel_tfidf,retrieval_only,fixture-hash-v1,chroma,tfidf,True,False,True,36,0,7.3513519998869015,19.054725250043703,10.14467150002929,0.8,0.8,0.8,0.8,1.0,,,
+sequential_bm25,retrieval_only,fixture-hash-v1,chroma,bm25,False,False,True,36,0,2.1140755000033096,3.2487634999824877,2.0644769999762502,0.9,0.9,0.9,0.9,1.0,,,

@@ -15,7 +15,7 @@ def normalize_source(value: Any) -> str:
 def source_matches(retrieved_source: str, expected_source: str) -> bool:
     r = normalize_source(retrieved_source)
     e = normalize_source(expected_source)
-    return bool(e) and (r == e or r.endswith("/" + e) or r.endswith(e))
+    return bool(e) and (r == e or r.endswith("/" + e) )
 
 
 def locator_matches(retrieved_locator: str, expected_locator: str) -> bool:
@@ -209,3 +209,23 @@ def evaluate_dataset(
             summary["mean_llm_judge_faithfulness"] = float(results["faithfulness"].mean())
 
     return results, summary
+
+
+def ranked_source_metrics(retrieved, relevant, k=10):
+    """Ranked source metrics for explicitly labeled relevance sets.
+
+    Deduplicate sources to avoid inflating metrics with repeated chunks.
+    Return None for undefined relevance-based metrics on unanswerable cases.
+    """
+    relevant=set(relevant)
+    ranked=list(dict.fromkeys(retrieved))[:k]
+    if not relevant:
+        return {"recall":None,"precision":None,"mrr":None,"map":None,"ndcg":None,
+                "abstention":float(not ranked)}
+    hits=[int(item in relevant) for item in ranked]
+    dcg=sum(hit/np.log2(i+2) for i,hit in enumerate(hits))
+    ideal=sum(1/np.log2(i+2) for i in range(min(len(relevant),k)))
+    return {"recall":sum(hits)/len(relevant),"precision":sum(hits)/max(1,k),
+            "mrr":next((1/(i+1) for i,hit in enumerate(hits) if hit),0.0),
+            "map":sum(sum(hits[:i+1])/(i+1) for i,hit in enumerate(hits) if hit)/min(len(relevant),k),
+            "ndcg":float(dcg/ideal) if ideal else 0.0,"abstention":None}

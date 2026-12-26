@@ -32,11 +32,15 @@ def split_documents(
         length_function=len,
         separators=["\n\n", "\n", " ", ""],
     )
-    chunks = splitter.split_documents(documents)
-
-    for i, chunk in enumerate(chunks):
-        chunk.metadata["chunk_index"] = i
-        chunk.metadata["content_length"] = len(chunk.page_content)
-        chunk.metadata["chunk_id"] = stable_chunk_id(chunk, i)
+    chunks = []
+    counters = {}
+    for document in documents:
+        parent=(document.metadata.get("source_file"),document.metadata.get("locator"),document.metadata.get("content_type"))
+        for chunk in splitter.split_documents([document]):
+            i=counters.get(parent,0);counters[parent]=i+1
+            chunk.metadata["chunk_index"] = i
+            chunk.metadata["content_length"] = len(chunk.page_content)
+            chunk.metadata["chunk_id"] = stable_chunk_id(chunk, i)
+            chunks.append(chunk)
 
     return chunks

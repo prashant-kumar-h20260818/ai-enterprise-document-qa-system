@@ -8,7 +8,11 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
-from src.chunking import split_documents
+from dataclasses import replace
+from src.cache import TTLCache, CachedEmbeddings
+from src.ingestion import index_uploads
+from src.security import Scope
+from src.observability import percentile
 from src.config import RAGConfig
 from src.embeddings import EmbeddingManager
 from src.evaluation import evaluate_dataset
@@ -46,6 +50,11 @@ def init_state() -> None:
         "messages": [],
         "retriever": None,
         "index_info": {},
+        "manifest": {},
+        "embedding_cache": TTLCache(2048,3600),
+        "response_cache": TTLCache(256,600),
+        "traces": [],
+        "feedback": {},
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -61,8 +70,12 @@ def get_pipeline(api_key: str, llm_model: str) -> RAGPipeline | None:
         return None
     if not api_key:
         return RAGPipeline(st.session_state.retriever, None)
-    llm = create_llm(api_key, llm_model, CONFIG.temperature, CONFIG.max_tokens)
-    return RAGPipeline(st.session_state.retriever, llm)
+    cfg=st.session_state.retriever.config
+    llm = create_llm(api_key, llm_model, cfg.temperature, cfg.max_tokens)
+    def remember(trace):
+        st.session_state.traces.append(trace)
+        st.session_state.traces=st.session_state.traces[-1000:]
+    return RAGPipeline(st.session_state.retriever,llm,cfg,st.session_state.response_cache,remember)
 
 
 def render_answer_content(content: str) -> None:
@@ -98,7 +111,8 @@ def render_sources(sources: list[dict]) -> None:
 
 
 init_state()
-embedding_manager = get_embedding_manager(CONFIG.embedding_model)
+# Delay heavy model initialization until indexing: app can open without a model download.
+embedding_manager = None
 
 st.title("📚 AI-Powered Enterprise Document Question Answering System")
 st.caption(
@@ -109,8 +123,19 @@ st.caption(
 with st.sidebar:
     st.header("RAG configuration")
     st.write(f"**Embedding:** `{CONFIG.embedding_model}`")
-    st.write(f"**Dimensions:** `{embedding_manager.dimension}`")
-    st.caption("Retrieval uses dense semantic search + lexical TF-IDF with reciprocal-rank fusion.")
+    st.caption("Embedding model initializes when documents are indexed.")
+    st.caption("Dense HNSW + lexical search with reciprocal-rank fusion.")
+    backend=st.selectbox("Vector backend",["chroma","exact","hnsw"],help="FAISS exact/HNSW require requirements-optional.txt.")
+    lexical=st.selectbox("Lexical retrieval",["bm25","tfidf"])
+    parallel=st.checkbox("Parallel retrieval",value=CONFIG.parallel_retrieval)
+    reranker=st.text_input("Optional cross-encoder model",value="")
+    agentic=st.checkbox("Controlled multi-step retrieval",value=False)
+    fast_model=st.text_input("Optional fast answer model",value="")
+    advanced_model=st.text_input("Optional complex-query answer model",value="")
+    response_cache=st.checkbox("Reuse eligible exact answers (experimental)",value=False,
+                               help="Only within this session and index. Citation-label validation is not full faithfulness validation.")
+    stream=st.checkbox("Stream response",value=True)
+    st.caption("Changes to retrieval settings take effect on the next indexing run.")
 
     llm_model = st.text_input("Groq answer model", CONFIG.llm_model)
     vision_model = st.text_input("Groq vision model", secret_value("GROQ_VISION_MODEL", CONFIG.vision_model))
@@ -128,8 +153,8 @@ with st.sidebar:
 
     enable_vision = st.checkbox(
         "Multimodal extraction",
-        value=bool(api_key),
-        help="Uses the Groq vision model for scanned pages, images, charts and diagrams.",
+        value=False,
+        help="Opt in only for documents authorized for external Groq processing. Sends visual evidence to the configured provider.",
     )
     max_vision_items = st.number_input(
         "Vision analyses per file (0 = unlimited)", 0, 500, CONFIG.max_vision_items_per_file, 5
@@ -138,15 +163,22 @@ with st.sidebar:
     st.divider()
     if st.button("Clear session index", use_container_width=True):
         try:
-            VectorStore(collection_name(), CONFIG.persist_directory).reset()
+            if st.session_state.retriever is not None:
+                st.session_state.retriever.vector_store.reset()
         except Exception:
-            pass
+            st.error("Index deletion failed; local data may remain.")
+            st.stop()
         st.session_state.messages = []
         st.session_state.retriever = None
         st.session_state.index_info = {}
+        st.session_state.manifest={}
+        st.session_state.embedding_cache.clear()
+        st.session_state.response_cache.clear()
+        st.session_state.traces=[]
+        st.session_state.feedback={}
         st.success("Index cleared.")
 
-chat_tab, eval_tab, architecture_tab = st.tabs(["💬 Chat", "📏 Evaluation", "🧠 Architecture"])
+chat_tab, eval_tab, architecture_tab, analytics_tab = st.tabs(["💬 Chat", "📏 Evaluation", "🧠 Architecture","Performance"])
 
 with chat_tab:
     uploader_types = sorted(ext.lstrip(".") for ext in SUPPORTED_EXTENSIONS)
@@ -160,40 +192,30 @@ with chat_tab:
     if st.button("Process & index documents", type="primary", disabled=not files):
         try:
             with st.status("Building multimodal RAG index...", expanded=True) as status:
-                st.write("1/4 Extracting text, tables and visual evidence")
-                docs = load_uploaded_files(
-                    files,
-                    api_key=api_key,
-                    vision_model=vision_model,
-                    enable_vision=enable_vision,
-                    max_vision_items=int(max_vision_items),
-                )
-                if not docs:
-                    raise ValueError("No extractable content was found in the uploaded files.")
-
-                st.write("2/4 Chunking documents while preserving metadata")
-                chunks = split_documents(docs, int(chunk_size), int(chunk_overlap))
-
-                st.write("3/4 Creating normalized MiniLM embeddings")
-                vectors = embedding_manager.encode([c.page_content for c in chunks])
-
-                st.write("4/4 Upserting into ChromaDB and building hybrid retriever")
-                store = VectorStore(collection_name(), CONFIG.persist_directory, reset_collection=True)
-                store.add_documents(chunks, vectors)
-                st.session_state.retriever = RAGRetriever(store, embedding_manager)
-
-                content_types = {}
-                for doc in docs:
-                    kind = str(doc.metadata.get("content_type", "text"))
-                    content_types[kind] = content_types.get(kind, 0) + 1
-
-                st.session_state.index_info = {
-                    "files": len(files),
-                    "units": len(docs),
-                    "chunks": len(chunks),
-                    "sources": store.list_sources(),
-                    "content_types": content_types,
-                }
+                cfg=replace(CONFIG,lexical_backend=lexical,parallel_retrieval=parallel,
+                            rerank_model=reranker,agentic_rag=agentic,fast_model=fast_model,
+                            advanced_model=advanced_model,exact_response_cache=response_cache)
+                embedding_manager=CachedEmbeddings(get_embedding_manager(cfg.embedding_model),st.session_state.embedding_cache)
+                st.write("Extracting changed files, reusing unchanged chunks and publishing a new index")
+                old=st.session_state.retriever
+                store,manifest,info=index_uploads(files,embedding_manager,tenant=st.session_state.session_id,
+                    directory=cfg.persist_directory,old=st.session_state.manifest,
+                    chunk_size=int(chunk_size),chunk_overlap=int(chunk_overlap),api_key=api_key,
+                    vision_model=vision_model,enable_vision=enable_vision,max_vision_items=int(max_vision_items),
+                    max_upload_bytes=cfg.max_upload_bytes,backend=backend)
+                try:
+                    retriever=RAGRetriever(store,embedding_manager,cfg,Scope(st.session_state.session_id),
+                                          info["index_version"])
+                except Exception:
+                    store.reset()
+                    raise
+                st.session_state.retriever=retriever
+                st.session_state.manifest=manifest
+                st.session_state.index_info=info
+                st.session_state.response_cache.clear()
+                if old is not None:
+                    try:old.vector_store.reset()
+                    except Exception:st.warning("Previous index cleanup failed; the new index is active.")
                 st.session_state.messages = []
                 status.update(label="Index ready", state="complete")
         except Exception as exc:
@@ -205,6 +227,7 @@ with chat_tab:
         c1.metric("Files", info["files"])
         c2.metric("Extracted units", info["units"])
         c3.metric("Chunks", info["chunks"])
+        st.caption(f"Reused files: {info.get('reused_files',0)} · removed: {info.get('removed_files',0)}")
         with st.expander("Indexed sources"):
             st.write("**Content types:**", info["content_types"])
             for source in info["sources"]:
@@ -212,7 +235,7 @@ with chat_tab:
 
     # Always render completed history first. After each new answer we st.rerun(),
     # so the chat input below remains the final element in the conversation.
-    for message in st.session_state.messages:
+    for message_index,message in enumerate(st.session_state.messages):
         with st.chat_message(message["role"]):
             if message["role"] == "assistant":
                 render_answer_content(message["content"])
@@ -228,6 +251,13 @@ with chat_tab:
                         caption += f" · model: `{message['model_used']}`"
                     st.caption(caption)
                 render_sources(message.get("sources", []))
+                if message.get("request_id"):
+                    request_id=message["request_id"]
+                    a,b=st.columns(2)
+                    if a.button("Helpful",key=f"help_{request_id}_{message_index}"):
+                        st.session_state.feedback[request_id]="helpful"
+                    if b.button("Not helpful",key=f"unhelp_{request_id}_{message_index}"):
+                        st.session_state.feedback[request_id]="not_helpful"
 
     question = st.chat_input(
         "Ask a question about the indexed documents",
@@ -247,11 +277,22 @@ with chat_tab:
         else:
             try:
                 pipeline = get_pipeline(api_key, llm_model)
-                with st.spinner("Retrieving evidence and generating a grounded answer..."):
-                    output = pipeline.answer(question, top_k=top_k, score_threshold=threshold)
+                if stream:
+                    with st.chat_message("assistant"):
+                        st.caption("Retrieving authorized evidence, then generating a provisional streamed response.")
+                        placeholder=st.empty()
+                        parts=[]
+                        def token(text):
+                            parts.append(text)
+                            placeholder.markdown("".join(parts))
+                        output = pipeline.answer(question,top_k=top_k,score_threshold=threshold,stream_callback=token)
+                        placeholder.markdown(output["answer"])
+                else:
+                    with st.spinner("Retrieving evidence and generating a grounded answer..."):
+                        output=pipeline.answer(question,top_k=top_k,score_threshold=threshold)
             except Exception as exc:
                 output = {
-                    "answer": f"Request failed: {exc}",
+                    "answer": f"Request failed or stream interrupted ({type(exc).__name__}). Please retry.",
                     "sources": [],
                     "max_retrieval_similarity": 0.0,
                     "model_used": None,
@@ -264,6 +305,7 @@ with chat_tab:
                 "sources": output.get("sources", []),
                 "max_retrieval_similarity": output.get("max_retrieval_similarity"),
                 "model_used": output.get("model_used"),
+                "request_id": output.get("trace",{}).get("request_id"),
             }
         )
         # Critical UX fix: rerender the full conversation before drawing the next
@@ -307,7 +349,7 @@ Use separate benchmark slices for text, tables, charts, diagrams, scans and unan
                     results, summary = evaluate_dataset(
                         frame,
                         pipeline,
-                        embedding_manager,
+                        st.session_state.retriever.embedding_manager,
                         top_k=top_k,
                         score_threshold=threshold,
                         run_generation=run_generation,
@@ -343,9 +385,9 @@ all-MiniLM-L6-v2 → 384-d normalized embeddings
         ↓
 Persistent ChromaDB → HNSW cosine dense index
         +
-TF-IDF lexical index for exact words/acronyms/identifiers
+BM25 or TF-IDF lexical index for exact words/acronyms/identifiers
         ↓
-Question → dense + lexical retrieval → reciprocal-rank fusion → Top-K
+Question → adaptive router → parallel retrieval → RRF → selective context
         ↓
 Source-labeled retrieved context [S1], [S2], ...
         ↓
@@ -358,6 +400,31 @@ Streamlit UI + layered RAG evaluation workflow""",
     )
     st.info(
         "For production: add SSO/tenant authorization, encrypted object storage, malware scanning, "
-        "background ingestion, audit logs, deletion policies, a production BM25/sparse index, "
-        "cross-encoder reranking, and a curated regression benchmark."
+        "background ingestion, identity integration, malware scanning and organizational data-retention policies."
     )
+
+with analytics_tab:
+    st.subheader("Session performance")
+    st.caption("Measured requests in this session, not synthetic portfolio claims.")
+    traces=st.session_state.traces
+    if not traces:st.info("Run a question with the configured provider to collect traces.")
+    else:
+        frame=pd.DataFrame([{k:v for k,v in t.items() if k!="stages"} for t in traces])
+        categories=["All"]+sorted(frame["category"].dropna().unique().tolist()) if "category" in frame else ["All"]
+        category=st.selectbox("Query category",categories)
+        selected=[t for t in traces if category=="All" or t.get("category")==category]
+        latency=[t["latency_ms"] for t in selected]
+        a,b,c,d=st.columns(4)
+        a.metric("Requests",len(selected))
+        b.metric("P50 latency",f"{percentile(latency,.5):.1f} ms")
+        c.metric("P95 latency",f"{percentile(latency,.95):.1f} ms" if len(latency)>=20 else "Insufficient N")
+        ttft=[t.get("ttft_ms") for t in selected if t.get("ttft_ms") is not None]
+        d.metric("P50 TTFT",f"{percentile(ttft,.5):.1f} ms" if ttft else "Not measured")
+        clean=pd.DataFrame([{k:v for k,v in t.items() if k!="stages"} for t in selected])
+        st.line_chart(clean["latency_ms"])
+        st.dataframe(clean,use_container_width=True)
+        choice=st.selectbox("Request trace",[t["request_id"] for t in selected])
+        trace=next(t for t in selected if t["request_id"]==choice)
+        st.dataframe(pd.DataFrame(trace["stages"]),use_container_width=True)
+        st.download_button("Export trace CSV",clean.to_csv(index=False),"session_traces.csv","text/csv")
+        st.write("Feedback:",st.session_state.feedback)

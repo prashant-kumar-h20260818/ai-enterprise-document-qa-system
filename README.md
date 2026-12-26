@@ -304,3 +304,19 @@ gh repo create prashant-kumar-h20260818/ai-enterprise-document-qa-system \
 
 Before publishing, verify that `.env`, `.streamlit/secrets.toml`, `vector_store/`
 and private source documents are not tracked.
+
+## Adaptive RAG upgrade (draft)
+See [architecture](docs/FINAL_ARCHITECTURE.md), [audit](docs/REPOSITORY_AUDIT.md),
+[security limitations](docs/SECURITY_ARCHITECTURE.md),
+[evaluation instructions](docs/EVALUATION_FRAMEWORK.md), and
+[measured release report](docs/FINAL_RELEASE_REPORT.md).
+Install existing requirements, then optional `pip install -r requirements-optional.txt`
+for FAISS. Run `streamlit run app.py`. The app starts without a key/model download;
+indexing requires MiniLM; answering requires a configured Groq key.
+Select backend, BM25/TF-IDF, parallel search, optional reranker, model tiers and
+controlled multi-query retrieval before re-indexing. The Performance tab records
+session traces and feedback. No confidential data should be uploaded without
+appropriate provider authorization; see the security limitations.
+
+Run `python -m pytest -q`. Use the benchmark commands in the evaluation guide.
+Measured results are fixture retrieval results, not full LLM latency or business impact.
